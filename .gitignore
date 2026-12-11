@@ -1,2 +1,28 @@
-.venv
-/Dataset/Segmentasi-Pelanggan-Bengkel-Trust-Auto-Care-and-Service/
+# Environment dan kredensial
+.env
+.env.*
+!.env.example
+
+# Dataset pribadi
+/Segmentasi-Pelanggan-Bengkel-Trust-Auto-Care-and-Service/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Virtual environment
+.venv/
+venv/
+
+# Database dan dataset
+*.mdb
+*.accdb
+*.sql
+
+# File upload dan hasil proses
+Backend_API/uploads/
+Backend_API/hasil_segmentasi/
+
+# Log
+*.log

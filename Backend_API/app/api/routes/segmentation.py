@@ -1,8 +1,7 @@
 from pathlib import Path
 from uuid import uuid4
 from datetime import datetime
-from fastapi import APIRouter, UploadFile, File, HTTPException
-from app.core.config import UPLOAD_DIR
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 from app.services.access_reader import extract_access
 from app.services.preprocessing import preprocess_data
 from app.services.segmentation import predict_segmentation
@@ -11,6 +10,10 @@ from app.services.export import (
     export_results
 )
 from app.schemas.segmentation import SegmentationResponse
+from app.core.auth_dependencies import get_current_session
+from app.models import UserSession
+from fastapi.responses import FileResponse
+from app.core.config import UPLOAD_DIR, OUTPUT_DIR
 
 router = APIRouter(
     prefix="/segmentasi",
@@ -18,7 +21,10 @@ router = APIRouter(
 )
 
 @router.post("/", response_model=SegmentationResponse)
-async def segmentasi(file: UploadFile = File(...)):
+async def segmentasi(
+    file: UploadFile = File(...),
+    current_session: UserSession = Depends(get_current_session)
+):
     if Path(file.filename or "").suffix.lower() != ".mdb":
         raise HTTPException(
             status_code=400,
@@ -33,37 +39,30 @@ async def segmentasi(file: UploadFile = File(...)):
     )
 
     try:
-        # 1. Simpan file upload sementara
         with input_path.open("wb") as buffer:
             while chunk := await file.read(1024 * 1024):
                 buffer.write(chunk)
 
-        # 2. Ekstraksi database Access
         service, pelanggan = extract_access(
             input_path
         )
 
-        # 3. Preprocessing dan RFM
         rfm = preprocess_data(
             service,
             pelanggan
         )
 
-        # 4. Prediksi segmentasi
         rfm_final = predict_segmentation(rfm)
 
-        # 5. Membuat profil cluster
         profil_access = create_cluster_profile(
             rfm_final
         )
 
-        # 6. Ekspor CSV
         files = export_results(
             rfm_final,
             profil_access
         )
 
-        # 7. Distribusi segmentasi
         distribusi = {
             str(key): int(value)
             for key, value in
@@ -78,8 +77,12 @@ async def segmentasi(file: UploadFile = File(...)):
             distribusi_segmentasi=distribusi,
             data=rfm_final.to_dict(orient="records"),
             profil=profil_access.to_dict(orient="records"),
-            hasil_segmentasi=f"/hasil/{files['hasil_segmentasi']}",
-            profil_cluster=f"/hasil/{files['profil_cluster']}"
+            hasil_segmentasi=(
+                f"/segmentasi/download/{files['hasil_segmentasi']}"
+            ),
+            profil_cluster=(
+                f"/segmentasi/download/{files['profil_cluster']}"
+            )
         )
 
     except HTTPException:
@@ -97,3 +100,41 @@ async def segmentasi(file: UploadFile = File(...)):
 
         if input_path.exists():
             input_path.unlink()
+
+
+@router.get("/download/{filename}")
+def download_result(
+    filename: str,
+    current_session: UserSession = Depends(get_current_session)
+):
+    if Path(filename).name != filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Nama file tidak valid."
+        )
+
+    if Path(filename).suffix.lower() != ".csv":
+        raise HTTPException(
+            status_code=400,
+            detail="Hanya file CSV yang dapat diunduh."
+        )
+
+    file_path = (OUTPUT_DIR / filename).resolve()
+
+    if file_path.parent != OUTPUT_DIR.resolve():
+        raise HTTPException(
+            status_code=400,
+            detail="Lokasi file tidak valid."
+        )
+
+    if not file_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="File hasil segmentasi tidak ditemukan."
+        )
+
+    return FileResponse(
+        path=str(file_path),
+        media_type="text/csv",
+        filename=filename
+    )

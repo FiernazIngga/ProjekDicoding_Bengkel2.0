@@ -1,8 +1,7 @@
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from app.core.config import OUTPUT_DIR
-from app.api.routes.segmentation import router as segmentation_router
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.routes.segmentation import router as segmentation_router
+from app.api.routes.auth import router as auth_router
 
 app = FastAPI(
     title="Bengkel2.0 API",
@@ -25,17 +24,11 @@ app.add_middleware(
 
 # Registrasi endpoint
 app.include_router(segmentation_router)
+app.include_router(auth_router)
 
-# Akses file hasil CSV
-app.mount(
-    "/hasil",
-    StaticFiles(directory=str(OUTPUT_DIR)),
-    name="hasil"
-)
 
 @app.get("/")
 def home():
-
     return {
         "status": "online",
         "message": "Bengkel2.0 API berjalan."
