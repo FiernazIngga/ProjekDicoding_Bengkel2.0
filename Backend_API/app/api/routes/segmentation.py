@@ -138,3 +138,67 @@ def download_result(
         media_type="text/csv",
         filename=filename
     )
+
+
+@router.get("/hasil-terakhir")
+def get_latest_result(
+    current_session: UserSession = Depends(get_current_session)
+):
+    import pandas as pd
+
+    hasil_path = OUTPUT_DIR / "hasil_segmentasi_access.csv"
+    profil_path = OUTPUT_DIR / "profil_cluster_access.csv"
+
+    # Periksa keberadaan kedua file
+    if not hasil_path.is_file() or not profil_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Belum ada hasil segmentasi yang tersimpan."
+        )
+
+    try:
+        # Baca file CSV
+        hasil_df = pd.read_csv(
+            hasil_path,
+            encoding="utf-8-sig"
+        )
+
+        profil_df = pd.read_csv(
+            profil_path,
+            encoding="utf-8-sig"
+        )
+
+        # Hitung distribusi segmentasi
+        distribusi = {
+            str(key): int(value)
+            for key, value in
+            hasil_df["Segment"].value_counts().items()
+        }
+
+        # Ubah NaN menjadi None agar bisa dikirim sebagai JSON
+        data = (
+            hasil_df.astype(object)
+            .where(pd.notna(hasil_df), None)
+            .to_dict(orient="records")
+        )
+
+        profil = (
+            profil_df.astype(object)
+            .where(pd.notna(profil_df), None)
+            .to_dict(orient="records")
+        )
+
+        return {
+            "status": "success",
+            "message": "Hasil segmentasi terakhir berhasil dimuat.",
+            "total_pelanggan": len(hasil_df),
+            "distribusi_segmentasi": distribusi,
+            "data": data,
+            "profil": profil
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Gagal membaca hasil segmentasi: {str(e)}"
+        )
