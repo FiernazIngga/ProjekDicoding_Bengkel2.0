@@ -9,7 +9,7 @@ Aplikasi terdiri dari dua bagian utama:
 - **Backend:** FastAPI (Python), bertugas menangani autentikasi, menerima file Microsoft Access (`.mdb`), melakukan preprocessing, menjalankan model segmentasi, dan menyediakan hasil pemrosesan melalui API.
 - **Frontend:** HTML, CSS, dan JavaScript, bertugas menampilkan antarmuka aplikasi, dashboard, serta berkomunikasi dengan backend.
 
-**Folder Frontend tidak digunakan dalam implementasi utama dan hanya berfungsi sebagai media pengujian (testing). Oleh karena itu, Backend menjadi folder utama proyek.**
+**Folder Frontend_Test tidak digunakan dalam implementasi utama dan hanya berfungsi sebagai media pengujian (testing). Oleh karena itu, Backend menjadi folder utama proyek.**
 
 Database aplikasi menggunakan **MySQL/MariaDB** untuk menyimpan data akun administrator dan sesi login.
 
