@@ -8,7 +8,9 @@ from app.schemas.auth import (
     LoginRequest,
     LoginResponse,
     InitializeAccountRequest,
-    InitializeAccountResponse
+    InitializeAccountResponse,
+    ChangeCredentialsRequest,
+    ChangeCredentialsResponse
 )
 from datetime import datetime, timedelta
 from app.core.security import hash_token, create_access_token
@@ -211,3 +213,108 @@ def logout(
     return {
         "message": "Logout berhasil."
     }
+
+
+# CHANGE EMAIL AND PASSWORD
+@router.patch(
+    "/change-credentials",
+    response_model=ChangeCredentialsResponse
+)
+def change_credentials(
+    request: ChangeCredentialsRequest,
+    current_session: UserSession = Depends(get_current_session),
+    db: Session = Depends(get_db)
+):
+    # 1. Ambil akun berdasarkan sesi login yang sedang digunakan
+    user = db.query(User).filter(
+        User.id == current_session.user_id
+    ).with_for_update().first()
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Akun tidak ditemukan."
+        )
+
+    # 2. Verifikasi email saat ini
+    # 3. Verifikasi password saat ini
+    if (
+        user.email.casefold() != request.current_email.casefold()
+        or not verify_password(
+            request.current_password,
+            user.password_hash
+        )
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Email atau password saat ini salah."
+        )
+
+    # 4. Pastikan password baru dan konfirmasinya cocok
+    if request.new_password != request.confirm_new_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Konfirmasi password baru tidak cocok."
+        )
+
+    # 5. Pastikan password baru berbeda dari password lama
+    if verify_password(
+        request.new_password,
+        user.password_hash
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password baru harus berbeda dari password saat ini."
+        )
+
+    # 6. Periksa apakah email baru sudah digunakan akun lain
+    existing_email = db.query(User).filter(
+        User.email == request.new_email,
+        User.id != user.id
+    ).first()
+
+    if existing_email:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email baru sudah digunakan."
+        )
+
+    try:
+        # 7. Perbarui email dan password
+        user.email = str(request.new_email)
+        user.password_hash = hash_password(request.new_password)
+
+        # 8. Nonaktifkan seluruh sesi login akun ini
+        db.query(UserSession).filter(
+            UserSession.user_id == user.id,
+            UserSession.is_active == True
+        ).update(
+            {"is_active": False},
+            synchronize_session=False
+        )
+
+        # 9. Simpan perubahan
+        db.commit()
+        db.refresh(user)
+
+        return ChangeCredentialsResponse(
+            message="Email dan password berhasil diperbarui. Silakan login kembali.",
+            email=user.email,
+            requires_relogin=True
+        )
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email baru sudah digunakan."
+        )
+
+    except Exception:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Terjadi kesalahan saat memperbarui kredensial."
+        )
