@@ -7,7 +7,7 @@
 
     <title>Bengkel2.0 | Customer Segmentation</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=20261214">
 </head>
 
 <body>
@@ -24,22 +24,17 @@
             </div>
         </div>
 
-        <div class="header-actions">
-            <div id="userSessionBar" class="user-session hidden">
-                <span id="currentUserEmail" class="user-email"></span>
-                <button
-                    type="button"
-                    class="button button-secondary button-sm"
-                    id="logoutButton"
-                >
-                    Keluar
-                </button>
-            </div>
+        <div id="userSessionBar" class="user-session hidden">
+            <span id="currentUserEmail" class="user-email"></span>
 
-            <div class="api-status">
-                <span id="statusDot" class="status-dot"></span>
-                <span id="statusText">Memeriksa koneksi...</span>
-            </div>
+            <button type="button" class="button button-secondary button-sm" id="accountSettingsButton"
+                aria-expanded="false">
+                Pengaturan Akun
+            </button>
+
+            <button type="button" class="button button-secondary button-sm" id="logoutButton">
+                Keluar
+            </button>
         </div>
 
     </header>
@@ -64,45 +59,25 @@
 
                     <div class="form-group">
                         <label for="loginEmail">Email</label>
-                        <input
-                            type="email"
-                            id="loginEmail"
-                            placeholder="nama@bengkel.com"
-                            autocomplete="email"
-                            required
-                        >
+                        <input type="email" id="loginEmail" placeholder="nama@bengkel.com" autocomplete="email"
+                            required>
                     </div>
 
                     <div class="form-group">
                         <label for="loginPassword">Password</label>
-                        <input
-                            type="password"
-                            id="loginPassword"
-                            placeholder="Minimal 8 karakter"
-                            autocomplete="current-password"
-                            minlength="8"
-                            maxlength="128"
-                            required
-                        >
+                        <input type="password" id="loginPassword" placeholder="Minimal 8 karakter"
+                            autocomplete="current-password" minlength="8" maxlength="128" required>
                     </div>
 
                     <div class="form-group">
                         <label for="loginDeviceName">
                             Nama Perangkat <span class="label-optional">(opsional)</span>
                         </label>
-                        <input
-                            type="text"
-                            id="loginDeviceName"
-                            placeholder="Contoh: Laptop Kasir / Chrome Windows"
-                            maxlength="255"
-                        >
+                        <input type="text" id="loginDeviceName" placeholder="Contoh: Laptop Kasir / Chrome Windows"
+                            maxlength="255">
                     </div>
 
-                    <button
-                        type="submit"
-                        class="button button-primary button-block"
-                        id="loginButton"
-                    >
+                    <button type="submit" class="button button-primary button-block" id="loginButton">
                         Masuk
                     </button>
 
@@ -110,11 +85,7 @@
 
                 <div class="auth-switch">
                     <span>Akun baru belum diaktivasi?</span>
-                    <button
-                        type="button"
-                        class="link-button"
-                        id="goToInitializeButton"
-                    >
+                    <button type="button" class="link-button" id="goToInitializeButton">
                         Inisialisasi Akun
                     </button>
                 </div>
@@ -139,72 +110,38 @@
 
                     <div class="form-group">
                         <label for="currentEmail">Email Saat Ini</label>
-                        <input
-                            type="email"
-                            id="currentEmail"
-                            placeholder="email.awal@bengkel.com"
-                            autocomplete="username"
-                            required
-                        >
+                        <input type="email" id="currentEmail" placeholder="email.awal@bengkel.com"
+                            autocomplete="username" required>
                     </div>
 
                     <div class="form-group">
                         <label for="currentPassword">Password Saat Ini</label>
-                        <input
-                            type="password"
-                            id="currentPassword"
-                            placeholder="Password awal (min. 8 karakter)"
-                            autocomplete="current-password"
-                            minlength="8"
-                            maxlength="128"
-                            required
-                        >
+                        <input type="password" id="currentPassword" placeholder="Password awal (min. 8 karakter)"
+                            autocomplete="current-password" minlength="8" maxlength="128" required>
                     </div>
 
                     <div class="form-divider"></div>
 
                     <div class="form-group">
                         <label for="newEmail">Email Baru</label>
-                        <input
-                            type="email"
-                            id="newEmail"
-                            placeholder="email.baru@bengkel.com"
-                            autocomplete="email"
-                            required
-                        >
+                        <input type="email" id="newEmail" placeholder="email.baru@bengkel.com" autocomplete="email"
+                            required>
                     </div>
 
                     <div class="form-group">
                         <label for="newPassword">Password Baru</label>
-                        <input
-                            type="password"
-                            id="newPassword"
-                            placeholder="Minimal 8 karakter & berbeda dari sebelumnya"
-                            autocomplete="new-password"
-                            minlength="8"
-                            maxlength="128"
-                            required
-                        >
+                        <input type="password" id="newPassword"
+                            placeholder="Minimal 8 karakter & berbeda dari sebelumnya" autocomplete="new-password"
+                            minlength="8" maxlength="128" required>
                     </div>
 
                     <div class="form-group">
                         <label for="confirmNewPassword">Konfirmasi Password Baru</label>
-                        <input
-                            type="password"
-                            id="confirmNewPassword"
-                            placeholder="Ulangi password baru"
-                            autocomplete="new-password"
-                            minlength="8"
-                            maxlength="128"
-                            required
-                        >
+                        <input type="password" id="confirmNewPassword" placeholder="Ulangi password baru"
+                            autocomplete="new-password" minlength="8" maxlength="128" required>
                     </div>
 
-                    <button
-                        type="submit"
-                        class="button button-primary button-block"
-                        id="initializeButton"
-                    >
+                    <button type="submit" class="button button-primary button-block" id="initializeButton">
                         Simpan & Inisialisasi Akun
                     </button>
 
@@ -212,11 +149,7 @@
 
                 <div class="auth-switch">
                     <span>Sudah selesai inisialisasi?</span>
-                    <button
-                        type="button"
-                        class="link-button"
-                        id="backToLoginButton"
-                    >
+                    <button type="button" class="link-button" id="backToLoginButton">
                         Kembali ke Login
                     </button>
                 </div>
@@ -232,378 +165,446 @@
         <!-- APP WORKSPACE (AUTHENTICATED) -->
         <div id="appSection" class="hidden">
 
-        <!-- WELCOME -->
-        <section class="welcome">
+            <!-- ACCOUNT SETTINGS -->
+            <section id="accountSettingsPanel" class="panel hidden">
 
-            <div class="eyebrow">CUSTOMER ANALYTICS</div>
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">ACCOUNT SETTINGS</div>
+                        <h3>Pengaturan Akun</h3>
+                        <p>
+                            Perbarui email dan password akun Anda.
+                            Masukkan kredensial saat ini untuk melakukan perubahan.
+                        </p>
+                    </div>
 
-            <h2>Segmentasi Pelanggan</h2>
-
-            <p>
-                Analisis dan kelompokkan pelanggan bengkel berdasarkan
-                perilaku transaksi menggunakan metode RFM dan K-Means.
-            </p>
-
-        </section>
-
-
-        <!-- UPLOAD SECTION -->
-        <section class="panel">
-
-            <div class="section-heading">
-
-                <div>
-                    <h3>Upload Database</h3>
-
-                    <p>
-                        Unggah database Microsoft Access untuk memulai
-                        proses segmentasi pelanggan.
-                    </p>
+                    <button type="button" class="button button-secondary button-sm" id="backFromSettingsButton">
+                        ← Kembali
+                    </button>
                 </div>
 
-            </div>
+                <form id="changeCredentialsForm" class="auth-form" novalidate>
+
+                    <div class="form-group">
+                        <label for="changeCurrentEmail">Email Saat Ini</label>
+                        <input type="email" id="changeCurrentEmail" autocomplete="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="changeCurrentPassword">Password Saat Ini</label>
+                        <input type="password" id="changeCurrentPassword" minlength="8" maxlength="128"
+                            autocomplete="current-password" required>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <div class="form-group">
+                        <label for="changeNewEmail">Email Baru</label>
+                        <input type="email" id="changeNewEmail" autocomplete="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="changeNewPassword">Password Baru</label>
+                        <input type="password" id="changeNewPassword" minlength="8" maxlength="128"
+                            autocomplete="new-password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="changeConfirmPassword">
+                            Konfirmasi Password Baru
+                        </label>
+                        <input type="password" id="changeConfirmPassword" minlength="8" maxlength="128"
+                            autocomplete="new-password" required>
+                    </div>
+
+                    <div id="changeCredentialsError" class="message error hidden"></div>
+
+                    <div id="changeCredentialsSuccess" class="message success hidden"></div>
+
+                    <div class="download-actions">
+                        <button type="submit" class="button button-primary" id="saveCredentialsButton">
+                            Simpan Perubahan
+                        </button>
+
+                        <button type="button" class="button button-secondary" id="cancelAccountSettingsButton">
+                            Batal
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
 
 
-            <div class="upload-area" id="dropArea">
+            <!-- SEGMENTATION WORKSPACE -->
+            <div id="workspaceSection">
 
-                <div class="upload-icon">
-                    <span>↑</span>
-                </div>
+            <!-- WELCOME -->
+            <section class="welcome">
 
-                <h3>Pilih Database Bengkel</h3>
+                <div class="eyebrow">CUSTOMER ANALYTICS</div>
+
+                <h2>Segmentasi Pelanggan</h2>
 
                 <p>
-                    Seret file ke area ini atau pilih file dari komputer.
+                    Analisis dan kelompokkan pelanggan bengkel berdasarkan
+                    perilaku transaksi menggunakan metode RFM dan K-Means.
                 </p>
-
-                <input type="file" id="fileInput" accept=".mdb" hidden>
-
-                <button type="button" class="button button-secondary" id="chooseButton">
-                    Pilih File MDB
-                </button>
-
-                <div id="fileName" class="file-name">
-                    Belum ada file dipilih
-                </div>
-
-            </div>
-
-
-            <div class="upload-footer">
-
-                <div class="upload-note">
-                    Format yang didukung: Microsoft Access (.mdb)
-                </div>
-
-                <button type="button" class="button button-primary" id="uploadButton" disabled>
-                    Mulai Segmentasi
-                </button>
-
-            </div>
-
-
-            <!-- PROGRESS -->
-            <div id="progressArea" class="progress-area hidden">
-
-                <div class="progress-track">
-                    <div class="progress-bar"></div>
-                </div>
-
-                <p id="progressText">
-                    Sedang memproses database...
-                </p>
-
-            </div>
-
-
-            <!-- MESSAGE -->
-            <div id="errorMessage" class="message error hidden"></div>
-
-            <div id="successMessage" class="message success hidden"></div>
-
-        </section>
-
-
-        <!-- RESULT SECTION -->
-        <section id="resultSection" class="hidden">
-
-            <div class="result-heading">
-
-                <div>
-                    <div class="eyebrow">ANALYSIS RESULT</div>
-
-                    <h2>Hasil Segmentasi</h2>
-
-                    <p>
-                        Berikut merupakan hasil pengelompokan pelanggan
-                        berdasarkan database yang diproses terakhir.
-                    </p>
-                </div>
-
-                <span class="result-badge">
-                    Selesai
-                </span>
-
-            </div>
-
-
-            <!-- SUMMARY -->
-            <div class="summary-grid">
-
-                <div class="summary-card">
-
-                    <div class="summary-label">
-                        Total Pelanggan
-                    </div>
-
-                    <div class="summary-value" id="totalCustomers">
-                        0
-                    </div>
-
-                    <div class="summary-description">
-                        Pelanggan yang berhasil diproses
-                    </div>
-
-                </div>
-
-
-                <div class="summary-card">
-
-                    <div class="summary-label">
-                        Total Segmentasi
-                    </div>
-
-                    <div class="summary-value" id="totalSegments">
-                        0
-                    </div>
-
-                    <div class="summary-description">
-                        Kelompok pelanggan yang terbentuk
-                    </div>
-
-                </div>
-
-
-                <div class="summary-card">
-
-                    <div class="summary-label">
-                        Status Analisis
-                    </div>
-
-                    <div class="summary-value status-success">
-                        Berhasil
-                    </div>
-
-                    <div class="summary-description">
-                        Proses segmentasi selesai
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- DISTRIBUTION -->
-            <section class="panel">
-
-                <div class="section-heading">
-
-                    <div>
-                        <h3>Distribusi Segmentasi</h3>
-
-                        <p>
-                            Jumlah pelanggan berdasarkan setiap kelompok.
-                        </p>
-                    </div>
-
-                </div>
-
-                <div id="distributionList" class="distribution-grid"></div>
 
             </section>
 
 
-            <!-- CUSTOMER DATA -->
+            <!-- UPLOAD SECTION -->
             <section class="panel">
 
                 <div class="section-heading">
 
                     <div>
-                        <h3>Data Pelanggan</h3>
+                        <h3>Upload Database</h3>
 
                         <p>
-                            Cari pelanggan berdasarkan ID, nama,
-                            atau jenis segmentasi.
+                            Unggah database Microsoft Access untuk memulai
+                            proses segmentasi pelanggan.
                         </p>
                     </div>
 
                 </div>
 
 
-                <!-- FILTER -->
-                <div class="filter-area">
+                <div class="upload-area" id="dropArea">
 
-                    <div class="search-box">
-
-                        <span class="search-icon">⌕</span>
-
-                        <input type="search" id="searchInput" placeholder="Cari nama atau ID pelanggan...">
-
+                    <div class="upload-icon">
+                        <span>↑</span>
                     </div>
 
+                    <h3>Pilih Database Bengkel</h3>
 
-                    <select id="segmentFilter">
+                    <p>
+                        Seret file ke area ini atau pilih file dari komputer.
+                    </p>
 
-                        <option value="">
-                            Semua Segmentasi
-                        </option>
+                    <input type="file" id="fileInput" accept=".mdb" hidden>
 
-                    </select>
+                    <button type="button" class="button button-secondary" id="chooseButton">
+                        Pilih File MDB
+                    </button>
+
+                    <div id="fileName" class="file-name">
+                        Belum ada file dipilih
+                    </div>
 
                 </div>
 
 
-                <!-- TABLE INFORMATION -->
-                <div class="table-toolbar">
+                <div class="upload-footer">
 
-                    <div id="tableCount">
-                        Menampilkan 0 pelanggan
+                    <div class="upload-note">
+                        Format yang didukung: Microsoft Access (.mdb)
                     </div>
 
-                    <button type="button" class="button button-secondary" id="exportFiltered">
-                        Export Hasil Filter
+                    <button type="button" class="button button-primary" id="uploadButton" disabled>
+                        Mulai Segmentasi
                     </button>
 
                 </div>
 
 
-                <!-- TABLE -->
-                <div class="table-wrapper">
+                <!-- PROGRESS -->
+                <div id="progressArea" class="progress-area hidden">
 
-                    <table>
-
-                        <thead>
-
-                            <tr>
-                                <th>No</th>
-                                <th>ID Pelanggan</th>
-                                <th>Nama Pelanggan</th>
-                                <th>Recency</th>
-                                <th>Frequency</th>
-                                <th>Monetary</th>
-                                <th>Segmentasi</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody id="customerTable">
-
-                            <tr>
-                                <td colspan="7" class="empty-state">
-                                    Belum ada data segmentasi.
-                                </td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
-
-            <!-- CLUSTER PROFILE -->
-            <section class="panel">
-
-                <div class="section-heading">
-
-                    <div>
-                        <h3>Profil Cluster</h3>
-
-                        <p>
-                            Karakteristik rata-rata pelanggan pada
-                            setiap cluster.
-                        </p>
+                    <div class="progress-track">
+                        <div class="progress-bar"></div>
                     </div>
 
-                </div>
-
-
-                <div class="table-wrapper">
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-                                <th>Cluster</th>
-                                <th>Segmentasi</th>
-                                <th>Total Pelanggan</th>
-                                <th>Rata-rata Recency</th>
-                                <th>Rata-rata Frequency</th>
-                                <th>Rata-rata Monetary</th>
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody id="profileTable">
-
-                            <tr>
-                                <td colspan="6" class="empty-state">
-                                    Belum ada profil cluster.
-                                </td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
-
-            <!-- DOWNLOAD -->
-            <section class="panel download-panel">
-
-                <div>
-
-                    <h3>Export Hasil Analisis</h3>
-
-                    <p>
-                        Unduh hasil segmentasi pelanggan dan profil cluster
-                        dalam format CSV.
+                    <p id="progressText">
+                        Sedang memproses database...
                     </p>
 
                 </div>
 
 
-                <div class="download-actions">
+                <!-- MESSAGE -->
+                <div id="errorMessage" class="message error hidden"></div>
 
-                    <button
-                        type="button"
-                        id="downloadResult"
-                        class="button button-primary"
-                    >
-                        ↓ Hasil Segmentasi
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="downloadProfile"
-                        class="button button-secondary"
-                    >
-                        ↓ Profil Cluster
-                    </button>
-
-                </div>
+                <div id="successMessage" class="message success hidden"></div>
 
             </section>
 
-        </section>
+
+            <!-- RESULT SECTION -->
+            <section id="resultSection" class="hidden">
+
+                <div class="result-heading">
+
+                    <div>
+                        <div class="eyebrow">ANALYSIS RESULT</div>
+
+                        <h2>Hasil Segmentasi</h2>
+
+                        <p>
+                            Berikut merupakan hasil pengelompokan pelanggan
+                            berdasarkan database yang diproses terakhir.
+                        </p>
+                    </div>
+
+                    <span class="result-badge">
+                        Selesai
+                    </span>
+
+                </div>
+
+
+                <!-- SUMMARY -->
+                <div class="summary-grid">
+
+                    <div class="summary-card">
+
+                        <div class="summary-label">
+                            Total Pelanggan
+                        </div>
+
+                        <div class="summary-value" id="totalCustomers">
+                            0
+                        </div>
+
+                        <div class="summary-description">
+                            Pelanggan yang berhasil diproses
+                        </div>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <div class="summary-label">
+                            Total Segmentasi
+                        </div>
+
+                        <div class="summary-value" id="totalSegments">
+                            0
+                        </div>
+
+                        <div class="summary-description">
+                            Kelompok pelanggan yang terbentuk
+                        </div>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <div class="summary-label">
+                            Status Analisis
+                        </div>
+
+                        <div class="summary-value status-success">
+                            Berhasil
+                        </div>
+
+                        <div class="summary-description">
+                            Proses segmentasi selesai
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DISTRIBUTION -->
+                <section class="panel">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Distribusi Segmentasi</h3>
+
+                            <p>
+                                Jumlah pelanggan berdasarkan setiap kelompok.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div id="distributionList" class="distribution-grid"></div>
+
+                </section>
+
+
+                <!-- CUSTOMER DATA -->
+                <section class="panel">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Data Pelanggan</h3>
+
+                            <p>
+                                Cari pelanggan berdasarkan ID, nama,
+                                atau jenis segmentasi.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- FILTER -->
+                    <div class="filter-area">
+
+                        <div class="search-box">
+
+                            <span class="search-icon">⌕</span>
+
+                            <input type="search" id="searchInput" placeholder="Cari nama atau ID pelanggan...">
+
+                        </div>
+
+
+                        <select id="segmentFilter">
+
+                            <option value="">
+                                Semua Segmentasi
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- TABLE INFORMATION -->
+                    <div class="table-toolbar">
+
+                        <div id="tableCount">
+                            Menampilkan 0 pelanggan
+                        </div>
+
+                        <button type="button" class="button button-secondary" id="exportFiltered">
+                            Export Hasil Filter
+                        </button>
+
+                    </div>
+
+
+                    <!-- TABLE -->
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>No</th>
+                                    <th>ID Pelanggan</th>
+                                    <th>Nama Pelanggan</th>
+                                    <th>Recency</th>
+                                    <th>Frequency</th>
+                                    <th>Monetary</th>
+                                    <th>Segmentasi</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="customerTable">
+
+                                <tr>
+                                    <td colspan="7" class="empty-state">
+                                        Belum ada data segmentasi.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- CLUSTER PROFILE -->
+                <section class="panel">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Profil Cluster</h3>
+
+                            <p>
+                                Karakteristik rata-rata pelanggan pada
+                                setiap cluster.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Cluster</th>
+                                    <th>Segmentasi</th>
+                                    <th>Total Pelanggan</th>
+                                    <th>Rata-rata Recency</th>
+                                    <th>Rata-rata Frequency</th>
+                                    <th>Rata-rata Monetary</th>
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="profileTable">
+
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        Belum ada profil cluster.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- DOWNLOAD -->
+                <section class="panel download-panel">
+
+                    <div>
+
+                        <h3>Export Hasil Analisis</h3>
+
+                        <p>
+                            Unduh hasil segmentasi pelanggan dan profil cluster
+                            dalam format CSV.
+                        </p>
+
+                    </div>
+
+
+                    <div class="download-actions">
+
+                        <button type="button" id="downloadResult" class="button button-primary">
+                            ↓ Hasil Segmentasi
+                        </button>
+
+
+                        <button type="button" id="downloadProfile" class="button button-secondary">
+                            ↓ Profil Cluster
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+            </div>
 
         </div>
 
@@ -624,7 +625,7 @@
     </main>
 
 
-    <script src="js/script.js"></script>
+    <script src="js/script.js?v=20261214"></script>
 
 </body>
 

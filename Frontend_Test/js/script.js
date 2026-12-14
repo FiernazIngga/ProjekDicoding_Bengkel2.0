@@ -1,8 +1,7 @@
-const API_URL = "isi url api";
+const API_URL = "isi api url";
 
-const STORAGE_TOKEN_KEY = "isi storage token key";
-const STORAGE_EMAIL_KEY = "isi storage email key";
-
+const STORAGE_TOKEN_KEY = "isi token key";
+const STORAGE_EMAIL_KEY = "isi email token";
 
 // ==================================================
 // 1. ELEMENT HTML
@@ -37,6 +36,29 @@ const initializeButton = document.getElementById("initializeButton");
 const backToLoginButton = document.getElementById("backToLoginButton");
 const initErrorMessage = document.getElementById("initErrorMessage");
 const initSuccessMessage = document.getElementById("initSuccessMessage");
+// Account Settings
+const accountSettingsButton = document.getElementById("accountSettingsButton");
+const accountSettingsPanel = document.getElementById("accountSettingsPanel");
+const backFromSettingsButton = document.getElementById(
+    "backFromSettingsButton",
+);
+const workspaceSection = document.getElementById("workspaceSection");
+const changeCredentialsForm = document.getElementById("changeCredentialsForm");
+const changeCurrentEmail = document.getElementById("changeCurrentEmail");
+const changeCurrentPassword = document.getElementById("changeCurrentPassword");
+const changeNewEmail = document.getElementById("changeNewEmail");
+const changeNewPassword = document.getElementById("changeNewPassword");
+const changeConfirmPassword = document.getElementById("changeConfirmPassword");
+const saveCredentialsButton = document.getElementById("saveCredentialsButton");
+const cancelAccountSettingsButton = document.getElementById(
+    "cancelAccountSettingsButton",
+);
+const changeCredentialsError = document.getElementById(
+    "changeCredentialsError",
+);
+const changeCredentialsSuccess = document.getElementById(
+    "changeCredentialsSuccess",
+);
 
 // Segmentation Elements
 const fileInput = document.getElementById("fileInput");
@@ -67,7 +89,6 @@ const tableCount = document.getElementById("tableCount");
 const downloadResultButton = document.getElementById("downloadResult");
 const downloadProfileButton = document.getElementById("downloadProfile");
 
-
 // ==================================================
 // 2. VARIABEL DATA & HELPER
 // ==================================================
@@ -79,12 +100,10 @@ let profileData = [];
 
 let downloadPaths = {
     result: null,
-    profile: null
+    profile: null,
 };
 
-
 function buildApiUrl(path = "") {
-
     const base = API_URL.replace(/\/+$/, "");
 
     if (!path) {
@@ -107,12 +126,9 @@ function buildApiUrl(path = "") {
     }
 
     return `${base}${normalizedPath}`;
-
 }
 
-
 function resolveDownloadPath(rawPath, defaultFilename) {
-
     if (typeof rawPath === "string" && rawPath.trim()) {
         const trimmed = rawPath.trim();
         if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/")) {
@@ -122,12 +138,9 @@ function resolveDownloadPath(rawPath, defaultFilename) {
     }
 
     return `/segmentasi/download/${defaultFilename}`;
-
 }
 
-
 function detectDeviceName() {
-
     const ua = navigator.userAgent || "";
 
     let browser = "Browser";
@@ -157,12 +170,9 @@ function detectDeviceName() {
     }
 
     return `${browser} (${os})`.slice(0, 255);
-
 }
 
-
 function extractApiError(payload, fallbackMessage) {
-
     if (!payload || typeof payload !== "object") {
         return fallbackMessage;
     }
@@ -171,7 +181,7 @@ function extractApiError(payload, fallbackMessage) {
 
     if (Array.isArray(detail)) {
         return detail
-            .map(item => item.msg || JSON.stringify(item))
+            .map((item) => item.msg || JSON.stringify(item))
             .join("; ");
     }
 
@@ -184,49 +194,34 @@ function extractApiError(payload, fallbackMessage) {
     }
 
     return fallbackMessage;
-
 }
-
 
 // ==================================================
 // 3. MANAJEMEN SESI & TAMPILAN AUTH
 // ==================================================
 
 function getAccessToken() {
-
     return localStorage.getItem(STORAGE_TOKEN_KEY);
-
 }
-
 
 function getStoredEmail() {
-
     return localStorage.getItem(STORAGE_EMAIL_KEY) || "";
-
 }
 
-
 function setSession(token, email) {
-
     localStorage.setItem(STORAGE_TOKEN_KEY, token);
 
     if (email) {
         localStorage.setItem(STORAGE_EMAIL_KEY, email);
     }
-
 }
-
 
 function clearSession() {
-
     localStorage.removeItem(STORAGE_TOKEN_KEY);
     localStorage.removeItem(STORAGE_EMAIL_KEY);
-
 }
 
-
 function hideAuthMessages() {
-
     authErrorMessage.classList.add("hidden");
     authSuccessMessage.classList.add("hidden");
     authSuccessMessage.classList.remove("info");
@@ -236,12 +231,9 @@ function hideAuthMessages() {
     initSuccessMessage.classList.add("hidden");
     initSuccessMessage.classList.remove("info");
     initSuccessMessage.classList.add("success");
-
 }
 
-
 function showLoginNotice(message, type = "error") {
-
     hideAuthMessages();
 
     if (!message) {
@@ -257,12 +249,9 @@ function showLoginNotice(message, type = "error") {
     authSuccessMessage.textContent = message;
     authSuccessMessage.classList.remove("success", "info", "hidden");
     authSuccessMessage.classList.add(type === "info" ? "info" : "success");
-
 }
 
-
 function showInitNotice(message, type = "error") {
-
     hideAuthMessages();
 
     if (!message) {
@@ -278,12 +267,9 @@ function showInitNotice(message, type = "error") {
     initSuccessMessage.textContent = message;
     initSuccessMessage.classList.remove("success", "info", "hidden");
     initSuccessMessage.classList.add(type === "info" ? "info" : "success");
-
 }
 
-
 function showLoginView(options = {}) {
-
     const { prefillEmail = "", message = "", noticeType = "error" } = options;
 
     authSection.classList.remove("hidden");
@@ -302,17 +288,14 @@ function showLoginView(options = {}) {
     } else {
         hideAuthMessages();
     }
-
 }
 
-
 function showInitializeView(options = {}) {
-
     const {
         currentEmail = "",
         currentPassword = "",
         message = "",
-        noticeType = "info"
+        noticeType = "info",
     } = options;
 
     authSection.classList.remove("hidden");
@@ -335,16 +318,48 @@ function showInitializeView(options = {}) {
     } else {
         hideAuthMessages();
     }
-
 }
 
+function openAccountSettings() {
+    const email = getStoredEmail();
+
+    changeCurrentEmail.value = email;
+    changeCurrentPassword.value = "";
+    changeNewEmail.value = email;
+    changeNewPassword.value = "";
+    changeConfirmPassword.value = "";
+
+    changeCredentialsError.classList.add("hidden");
+    changeCredentialsSuccess.classList.add("hidden");
+
+    workspaceSection.classList.add("hidden");
+    accountSettingsPanel.classList.remove("hidden");
+    accountSettingsButton.setAttribute("aria-expanded", "true");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeAccountSettings(options = {}) {
+    const { resetForm = false } = options;
+
+    accountSettingsPanel.classList.add("hidden");
+    workspaceSection.classList.remove("hidden");
+    accountSettingsButton.setAttribute("aria-expanded", "false");
+
+    if (resetForm) {
+        changeCredentialsForm.reset();
+    }
+
+    changeCredentialsError.classList.add("hidden");
+    changeCredentialsSuccess.classList.add("hidden");
+}
 
 function showAppView() {
-
     const email = getStoredEmail();
 
     authSection.classList.add("hidden");
     appSection.classList.remove("hidden");
+    closeAccountSettings({ resetForm: true });
 
     currentUserEmail.textContent = email || "Akun Terautentikasi";
     userSessionBar.classList.remove("hidden");
@@ -352,16 +367,15 @@ function showAppView() {
     hideAuthMessages();
 
     loadLatestSegmentation();
-
 }
 
-
 function resetWorkspaceState() {
-
     selectedFile = null;
     customerData = [];
     profileData = [];
     downloadPaths = { result: null, profile: null };
+
+    closeAccountSettings({ resetForm: true });
 
     fileInput.value = "";
     fileName.textContent = "Belum ada file dipilih";
@@ -369,8 +383,10 @@ function resetWorkspaceState() {
 
     searchInput.value = "";
     segmentFilter.innerHTML = '<option value="">Semua Segmentasi</option>';
-    customerTable.innerHTML = '<tr><td colspan="7" class="empty-state">Belum ada data segmentasi.</td></tr>';
-    profileTable.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada profil cluster.</td></tr>';
+    customerTable.innerHTML =
+        '<tr><td colspan="7" class="empty-state">Belum ada data segmentasi.</td></tr>';
+    profileTable.innerHTML =
+        '<tr><td colspan="6" class="empty-state">Belum ada profil cluster.</td></tr>';
     distributionList.innerHTML = "";
     tableCount.textContent = "Menampilkan 0 pelanggan";
 
@@ -380,26 +396,22 @@ function resetWorkspaceState() {
     progressArea.classList.add("hidden");
     resultSection.classList.add("hidden");
     hideMessages();
-
 }
 
-
-function handleUnauthorized(message = "Sesi berakhir atau tidak valid. Silakan login kembali.") {
-
+function handleUnauthorized(
+    message = "Sesi berakhir atau tidak valid. Silakan login kembali.",
+) {
     const lastEmail = getStoredEmail();
     clearSession();
     resetWorkspaceState();
     showLoginView({
         prefillEmail: lastEmail,
         message,
-        noticeType: "error"
+        noticeType: "error",
     });
-
 }
 
-
 function initializeAuthUI() {
-
     if (!loginDeviceNameInput.value) {
         loginDeviceNameInput.placeholder = `Contoh: ${detectDeviceName()}`;
     }
@@ -410,21 +422,21 @@ function initializeAuthUI() {
         resetWorkspaceState();
         showLoginView();
     }
-
 }
-
 
 // ==================================================
 // 4. CEK KONEKSI API
 // ==================================================
 
 async function checkAPI() {
-
     const statusDot = document.getElementById("statusDot");
     const statusText = document.getElementById("statusText");
 
-    try {
+    if (!statusDot || !statusText) {
+        return;
+    }
 
+    try {
         const response = await fetch(buildApiUrl("/"));
 
         if (!response.ok) {
@@ -433,47 +445,36 @@ async function checkAPI() {
 
         statusDot.className = "status-dot online";
         statusText.textContent = "API Terhubung";
-
     } catch (error) {
-
         console.error("API Connection Error:", error);
 
         statusDot.className = "status-dot offline";
         statusText.textContent = "API Tidak Terhubung";
-
     }
-
 }
 
 checkAPI();
 initializeAuthUI();
-
 
 // ==================================================
 // 5. EVENT LOGIN, INISIALISASI AKUN & LOGOUT
 // ==================================================
 
 goToInitializeButton.addEventListener("click", () => {
-
     showInitializeView({
         currentEmail: loginEmailInput.value.trim(),
-        currentPassword: loginPasswordInput.value
+        currentPassword: loginPasswordInput.value,
     });
-
 });
-
 
 backToLoginButton.addEventListener("click", () => {
-
     showLoginView({
-        prefillEmail: loginEmailInput.value.trim() || currentEmailInput.value.trim()
+        prefillEmail:
+            loginEmailInput.value.trim() || currentEmailInput.value.trim(),
     });
-
 });
 
-
 loginForm.addEventListener("submit", async (event) => {
-
     event.preventDefault();
 
     const email = loginEmailInput.value.trim();
@@ -486,7 +487,10 @@ loginForm.addEventListener("submit", async (event) => {
     }
 
     if (password.length < 8 || password.length > 128) {
-        showLoginNotice("Password harus terdiri dari 8 hingga 128 karakter.", "error");
+        showLoginNotice(
+            "Password harus terdiri dari 8 hingga 128 karakter.",
+            "error",
+        );
         return;
     }
 
@@ -495,21 +499,17 @@ loginForm.addEventListener("submit", async (event) => {
     hideAuthMessages();
 
     try {
-
-        const response = await fetch(
-            buildApiUrl("/auth/login"),
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email,
-                    password,
-                    device_name: deviceName
-                })
-            }
-        );
+        const response = await fetch(buildApiUrl("/auth/login"), {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                email,
+                password,
+                device_name: deviceName,
+            }),
+        });
 
         const responseText = await response.text();
         let result;
@@ -528,8 +528,10 @@ loginForm.addEventListener("submit", async (event) => {
             showInitializeView({
                 currentEmail: email,
                 currentPassword: password,
-                message: result.message || "Akun harus melakukan inisialisasi terlebih dahulu.",
-                noticeType: "info"
+                message:
+                    result.message ||
+                    "Akun harus melakukan inisialisasi terlebih dahulu.",
+                noticeType: "info",
             });
             return;
         }
@@ -542,24 +544,19 @@ loginForm.addEventListener("submit", async (event) => {
         loginPasswordInput.value = "";
         resetWorkspaceState();
         showAppView();
-
     } catch (error) {
-
         console.error("LOGIN ERROR:", error);
-        showLoginNotice(error.message || "Terjadi kesalahan saat login.", "error");
-
+        showLoginNotice(
+            error.message || "Terjadi kesalahan saat login.",
+            "error",
+        );
     } finally {
-
         loginButton.disabled = false;
         loginButton.textContent = "Masuk";
-
     }
-
 });
 
-
 initializeForm.addEventListener("submit", async (event) => {
-
     event.preventDefault();
 
     const currentEmail = currentEmailInput.value.trim();
@@ -573,8 +570,15 @@ initializeForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    if (currentPassword.length < 8 || newPassword.length < 8 || confirmNewPassword.length < 8) {
-        showInitNotice("Semua field password minimal harus 8 karakter.", "error");
+    if (
+        currentPassword.length < 8 ||
+        newPassword.length < 8 ||
+        confirmNewPassword.length < 8
+    ) {
+        showInitNotice(
+            "Semua field password minimal harus 8 karakter.",
+            "error",
+        );
         return;
     }
 
@@ -584,7 +588,10 @@ initializeForm.addEventListener("submit", async (event) => {
     }
 
     if (newPassword === currentPassword) {
-        showInitNotice("Password baru harus berbeda dari password saat ini.", "error");
+        showInitNotice(
+            "Password baru harus berbeda dari password saat ini.",
+            "error",
+        );
         return;
     }
 
@@ -593,23 +600,19 @@ initializeForm.addEventListener("submit", async (event) => {
     hideAuthMessages();
 
     try {
-
-        const response = await fetch(
-            buildApiUrl("/auth/initialize"),
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    current_email: currentEmail,
-                    current_password: currentPassword,
-                    new_email: newEmail,
-                    new_password: newPassword,
-                    confirm_new_password: confirmNewPassword
-                })
-            }
-        );
+        const response = await fetch(buildApiUrl("/auth/initialize"), {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                current_email: currentEmail,
+                current_password: currentPassword,
+                new_email: newEmail,
+                new_password: newPassword,
+                confirm_new_password: confirmNewPassword,
+            }),
+        });
 
         const responseText = await response.text();
         let result;
@@ -621,7 +624,9 @@ initializeForm.addEventListener("submit", async (event) => {
         }
 
         if (!response.ok) {
-            throw new Error(extractApiError(result, "Gagal melakukan inisialisasi akun."));
+            throw new Error(
+                extractApiError(result, "Gagal melakukan inisialisasi akun."),
+            );
         }
 
         const initializedEmail = result.email || newEmail;
@@ -632,26 +637,21 @@ initializeForm.addEventListener("submit", async (event) => {
         showLoginView({
             prefillEmail: initializedEmail,
             message: `${result.message || "Inisialisasi akun berhasil."} Silakan login dengan email dan password baru.`,
-            noticeType: "success"
+            noticeType: "success",
         });
-
     } catch (error) {
-
         console.error("INITIALIZE ERROR:", error);
-        showInitNotice(error.message || "Terjadi kesalahan saat inisialisasi akun.", "error");
-
+        showInitNotice(
+            error.message || "Terjadi kesalahan saat inisialisasi akun.",
+            "error",
+        );
     } finally {
-
         initializeButton.disabled = false;
         initializeButton.textContent = "Simpan & Inisialisasi Akun";
-
     }
-
 });
 
-
 logoutButton.addEventListener("click", async () => {
-
     const token = getAccessToken();
     const lastEmail = getStoredEmail();
 
@@ -659,25 +659,17 @@ logoutButton.addEventListener("click", async () => {
     logoutButton.textContent = "Keluar...";
 
     try {
-
         if (token) {
-            await fetch(
-                buildApiUrl("/auth/logout"),
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+            await fetch(buildApiUrl("/auth/logout"), {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
         }
-
     } catch (error) {
-
         console.warn("LOGOUT WARNING:", error);
-
     } finally {
-
         clearSession();
         resetWorkspaceState();
 
@@ -687,42 +679,29 @@ logoutButton.addEventListener("click", async () => {
         showLoginView({
             prefillEmail: lastEmail,
             message: "Anda telah keluar dari sesi.",
-            noticeType: "info"
+            noticeType: "info",
         });
-
     }
-
 });
-
 
 // ==================================================
 // 6. MEMILIH FILE
 // ==================================================
 
 chooseButton.addEventListener("click", () => {
-
     fileInput.click();
-
 });
-
 
 fileInput.addEventListener("change", () => {
-
     if (fileInput.files.length > 0) {
-
         setSelectedFile(fileInput.files[0]);
-
     }
-
 });
 
-
 function setSelectedFile(file) {
-
     hideMessages();
 
     if (!file.name.toLowerCase().endsWith(".mdb")) {
-
         showError("Format file harus Microsoft Access (.mdb).");
 
         selectedFile = null;
@@ -734,7 +713,6 @@ function setSelectedFile(file) {
         fileInput.value = "";
 
         return;
-
     }
 
     selectedFile = file;
@@ -742,32 +720,220 @@ function setSelectedFile(file) {
     fileName.textContent = `File dipilih: ${file.name}`;
 
     uploadButton.disabled = false;
-
 }
 
+// ==================================================
+// PENGATURAN AKUN: UBAH EMAIL DAN PASSWORD
+// ==================================================
+
+// Membuka / menutup panel pengaturan akun
+accountSettingsButton.addEventListener("click", () => {
+    if (accountSettingsPanel.classList.contains("hidden")) {
+        openAccountSettings();
+    } else {
+        closeAccountSettings();
+    }
+});
+
+// Tombol kembali & batal
+backFromSettingsButton.addEventListener("click", () => {
+    closeAccountSettings({ resetForm: true });
+});
+
+cancelAccountSettingsButton.addEventListener("click", () => {
+    closeAccountSettings({ resetForm: true });
+});
+
+// Proses perubahan email dan password
+changeCredentialsForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const token = getAccessToken();
+
+    if (!token) {
+        handleUnauthorized(
+            "Sesi login tidak ditemukan. Silakan login kembali.",
+        );
+
+        return;
+    }
+
+    const currentEmail = changeCurrentEmail.value.trim();
+    const currentPassword = changeCurrentPassword.value;
+
+    const newEmail = changeNewEmail.value.trim();
+    const newPassword = changeNewPassword.value;
+    const confirmPassword = changeConfirmPassword.value;
+
+    // Validasi frontend
+    if (
+        !currentEmail ||
+        !currentPassword ||
+        !newEmail ||
+        !newPassword ||
+        !confirmPassword
+    ) {
+        showCredentialsError("Semua kolom wajib diisi.");
+
+        return;
+    }
+
+    if (
+        currentPassword.length < 8 ||
+        newPassword.length < 8 ||
+        confirmPassword.length < 8
+    ) {
+        showCredentialsError("Password harus terdiri dari minimal 8 karakter.");
+
+        return;
+    }
+
+    if (
+        currentPassword.length > 128 ||
+        newPassword.length > 128 ||
+        confirmPassword.length > 128
+    ) {
+        showCredentialsError("Password maksimal 128 karakter.");
+
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showCredentialsError("Konfirmasi password baru tidak cocok.");
+
+        return;
+    }
+
+    if (newEmail === currentEmail && newPassword === currentPassword) {
+        showCredentialsError(
+            "Email baru atau password baru harus berbeda dari kredensial saat ini.",
+        );
+
+        return;
+    }
+
+    // Mulai request
+    saveCredentialsButton.disabled = true;
+    saveCredentialsButton.textContent = "Menyimpan...";
+
+    changeCredentialsError.classList.add("hidden");
+    changeCredentialsSuccess.classList.add("hidden");
+
+    try {
+        const response = await fetch(buildApiUrl("/auth/change-credentials"), {
+            method: "PATCH",
+
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+
+            body: JSON.stringify({
+                current_email: currentEmail,
+                current_password: currentPassword,
+
+                new_email: newEmail,
+                new_password: newPassword,
+                confirm_new_password: confirmPassword,
+            }),
+        });
+
+        // Baca respons backend
+        const responseText = await response.text();
+
+        let result;
+
+        try {
+            result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            throw new Error("Respons server tidak valid.");
+        }
+
+        // Jika token tidak valid
+        if (response.status === 401) {
+            handleUnauthorized(
+                "Sesi login tidak valid. Silakan login kembali.",
+            );
+
+            return;
+        }
+
+        // Jika backend mengembalikan error
+        if (!response.ok) {
+            throw new Error(extractApiError(result, "Gagal memperbarui akun."));
+        }
+
+        // Perubahan berhasil
+        const updatedEmail = result.email || newEmail;
+
+        changeCredentialsSuccess.textContent =
+            result.message || "Email dan password berhasil diperbarui.";
+
+        changeCredentialsSuccess.classList.remove("hidden");
+
+        if (result.requires_relogin === false) {
+            setSession(token, updatedEmail);
+            currentUserEmail.textContent = updatedEmail;
+            changeCurrentEmail.value = updatedEmail;
+            changeCurrentPassword.value = "";
+            changeNewPassword.value = "";
+            changeConfirmPassword.value = "";
+            return;
+        }
+
+        // Tunggu sebentar agar pesan berhasil terbaca.
+        // Token lama sudah tidak valid karena sesi dinonaktifkan backend.
+        setTimeout(() => {
+            clearSession();
+
+            resetWorkspaceState();
+
+            showLoginView({
+                prefillEmail: updatedEmail,
+
+                message:
+                    "Kredensial berhasil diperbarui. Silakan login kembali dengan email dan password baru.",
+
+                noticeType: "success",
+            });
+        }, 1200);
+    } catch (error) {
+        console.error("CHANGE CREDENTIALS ERROR:", error);
+
+        showCredentialsError(
+            error.message || "Terjadi kesalahan saat memperbarui akun.",
+        );
+    } finally {
+        saveCredentialsButton.disabled = false;
+
+        saveCredentialsButton.textContent = "Simpan Perubahan";
+    }
+});
+
+// Menampilkan pesan error pengaturan akun
+function showCredentialsError(message) {
+    changeCredentialsError.textContent = message;
+
+    changeCredentialsError.classList.remove("hidden");
+
+    changeCredentialsSuccess.classList.add("hidden");
+}
 
 // ==================================================
 // 7. DRAG AND DROP
 // ==================================================
 
 dropArea.addEventListener("dragover", (event) => {
-
     event.preventDefault();
 
     dropArea.classList.add("drag-active");
-
 });
-
 
 dropArea.addEventListener("dragleave", () => {
-
     dropArea.classList.remove("drag-active");
-
 });
 
-
 dropArea.addEventListener("drop", (event) => {
-
     event.preventDefault();
 
     dropArea.classList.remove("drag-active");
@@ -775,23 +941,18 @@ dropArea.addEventListener("drop", (event) => {
     const file = event.dataTransfer.files[0];
 
     if (file) {
-
         setSelectedFile(file);
-
     }
-
 });
-
 
 // ==================================================
 // 8. RENDER & MUAT HASIL SEGMENTASI TERAKHIR
 // ==================================================
 
 function buildDistributionFromData(data) {
-
     const counts = {};
 
-    data.forEach(customer => {
+    data.forEach((customer) => {
         const segment = customer?.Segment;
         if (!segment) {
             return;
@@ -800,12 +961,9 @@ function buildDistributionFromData(data) {
     });
 
     return counts;
-
 }
 
-
 function renderSegmentationResult(result, options = {}) {
-
     const { showSuccessBanner = true } = options;
 
     if (!result || typeof result !== "object") {
@@ -814,13 +972,14 @@ function renderSegmentationResult(result, options = {}) {
 
     if (!Array.isArray(result.data)) {
         throw new Error(
-            "Respons backend tidak memiliki properti data berbentuk array."
+            "Respons backend tidak memiliki properti data berbentuk array.",
         );
     }
 
     const profiles = Array.isArray(result.profil) ? result.profil : [];
     const distribution =
-        result.distribusi_segmentasi && typeof result.distribusi_segmentasi === "object"
+        result.distribusi_segmentasi &&
+        typeof result.distribusi_segmentasi === "object"
             ? result.distribusi_segmentasi
             : buildDistributionFromData(result.data);
 
@@ -828,25 +987,28 @@ function renderSegmentationResult(result, options = {}) {
         ...result,
         total_pelanggan: result.total_pelanggan ?? result.data.length,
         distribusi_segmentasi: distribution,
-        profil: profiles
+        profil: profiles,
     };
 
     customerData = normalizedResult.data;
     profileData = normalizedResult.profil;
 
     downloadPaths = {
-        result: normalizedResult.data.length > 0
-            ? resolveDownloadPath(
-                normalizedResult.hasil_segmentasi,
-                "hasil_segmentasi_access.csv"
-            )
-            : null,
-        profile: normalizedResult.profil.length > 0 || normalizedResult.profil_cluster
-            ? resolveDownloadPath(
-                normalizedResult.profil_cluster,
-                "profil_cluster_access.csv"
-            )
-            : null
+        result:
+            normalizedResult.data.length > 0
+                ? resolveDownloadPath(
+                      normalizedResult.hasil_segmentasi,
+                      "hasil_segmentasi_access.csv",
+                  )
+                : null,
+        profile:
+            normalizedResult.profil.length > 0 ||
+            normalizedResult.profil_cluster
+                ? resolveDownloadPath(
+                      normalizedResult.profil_cluster,
+                      "profil_cluster_access.csv",
+                  )
+                : null,
     };
 
     renderSummary(normalizedResult);
@@ -859,22 +1021,21 @@ function renderSegmentationResult(result, options = {}) {
     renderCustomers(customerData);
     renderProfiles(profileData);
 
-    downloadResultButton.disabled = !downloadPaths.result && customerData.length === 0;
-    downloadProfileButton.disabled = !downloadPaths.profile && profileData.length === 0;
+    downloadResultButton.disabled =
+        !downloadPaths.result && customerData.length === 0;
+    downloadProfileButton.disabled =
+        !downloadPaths.profile && profileData.length === 0;
 
     resultSection.classList.remove("hidden");
 
     if (showSuccessBanner) {
         showSuccess(
-            normalizedResult.message || "Segmentasi berhasil dilakukan."
+            normalizedResult.message || "Segmentasi berhasil dilakukan.",
         );
     }
-
 }
 
-
 async function loadLatestSegmentation() {
-
     const token = getAccessToken();
 
     if (!token) {
@@ -885,19 +1046,20 @@ async function loadLatestSegmentation() {
     progressText.textContent = "Memuat hasil segmentasi terakhir...";
 
     try {
-
         const response = await fetch(
             buildApiUrl("/segmentasi/hasil-terakhir"),
             {
                 method: "GET",
                 headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
+                    Authorization: `Bearer ${token}`,
+                },
+            },
         );
 
         if (response.status === 401) {
-            handleUnauthorized("Sesi Anda telah berakhir atau tidak valid. Silakan login kembali.");
+            handleUnauthorized(
+                "Sesi Anda telah berakhir atau tidak valid. Silakan login kembali.",
+            );
             return;
         }
 
@@ -917,30 +1079,30 @@ async function loadLatestSegmentation() {
 
         if (!response.ok) {
             throw new Error(
-                extractApiError(result, "Gagal memuat hasil segmentasi terakhir.")
+                extractApiError(
+                    result,
+                    "Gagal memuat hasil segmentasi terakhir.",
+                ),
             );
         }
 
-        if (!result || !Array.isArray(result.data) || result.data.length === 0) {
+        if (
+            !result ||
+            !Array.isArray(result.data) ||
+            result.data.length === 0
+        ) {
             resultSection.classList.add("hidden");
             return;
         }
 
         renderSegmentationResult(result, { showSuccessBanner: false });
-
     } catch (error) {
-
         console.error("LOAD LATEST SEGMENTATION ERROR:", error);
         showError(error.message || "Gagal memuat hasil segmentasi terakhir.");
-
     } finally {
-
         progressArea.classList.add("hidden");
-
     }
-
 }
-
 
 // ==================================================
 // 9. UPLOAD DATABASE KE FASTAPI
@@ -948,63 +1110,54 @@ async function loadLatestSegmentation() {
 
 uploadButton.addEventListener("click", uploadDatabase);
 
-
 async function uploadDatabase() {
-
     const token = getAccessToken();
 
     if (!token) {
-        handleUnauthorized("Silakan login terlebih dahulu sebelum memulai segmentasi.");
+        handleUnauthorized(
+            "Silakan login terlebih dahulu sebelum memulai segmentasi.",
+        );
         return;
     }
 
     if (!selectedFile) {
-
         showError("Pilih file MDB terlebih dahulu.");
 
         return;
-
     }
 
     const formData = new FormData();
 
     formData.append("file", selectedFile);
 
-
     uploadButton.disabled = true;
     chooseButton.disabled = true;
 
     progressArea.classList.remove("hidden");
 
-    progressText.textContent =
-        "Mengunggah dan memproses database...";
+    progressText.textContent = "Mengunggah dan memproses database...";
 
     hideMessages();
 
-
     try {
-
         // ------------------------------------------
         // Kirim file ke backend
         // ------------------------------------------
 
-        const response = await fetch(
-            buildApiUrl("/segmentasi/"),
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`
-                },
-                body: formData
-            }
-        );
-
+        const response = await fetch(buildApiUrl("/segmentasi/"), {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+        });
 
         if (response.status === 401) {
-            handleUnauthorized("Sesi Anda telah berakhir atau tidak valid. Silakan login kembali.");
+            handleUnauthorized(
+                "Sesi Anda telah berakhir atau tidak valid. Silakan login kembali.",
+            );
             return;
         }
-
 
         // ------------------------------------------
         // Baca respons backend
@@ -1015,30 +1168,22 @@ async function uploadDatabase() {
         let result;
 
         try {
-
             result = JSON.parse(responseText);
-
         } catch {
-
             throw new Error(
-                "Backend mengembalikan respons yang bukan JSON. Periksa server API."
+                "Backend mengembalikan respons yang bukan JSON. Periksa server API.",
             );
-
         }
-
 
         // ------------------------------------------
         // Periksa status HTTP
         // ------------------------------------------
 
         if (!response.ok) {
-
             throw new Error(
-                extractApiError(result, "Gagal memproses database.")
+                extractApiError(result, "Gagal memproses database."),
             );
-
         }
-
 
         // ------------------------------------------
         // Validasi dan tampilkan hasil
@@ -1049,26 +1194,18 @@ async function uploadDatabase() {
         renderSegmentationResult(result, { showSuccessBanner: true });
 
         progressText.textContent = "Proses selesai.";
-
-
     } catch (error) {
-
         console.error("SEGMENTASI ERROR:", error);
 
         showError(error.message || "Terjadi kesalahan saat memproses data.");
-
     } finally {
-
         progressArea.classList.add("hidden");
 
         uploadButton.disabled = !selectedFile;
 
         chooseButton.disabled = false;
-
     }
-
 }
-
 
 // ==================================================
 // 9. DOWNLOAD FILE HASIL DARI API (AUTHENTICATED)
@@ -1078,9 +1215,8 @@ async function downloadAuthenticatedFile(
     path,
     fallbackFilename,
     buttonElement,
-    fallbackData = []
+    fallbackData = [],
 ) {
-
     const token = getAccessToken();
 
     if (!token) {
@@ -1102,19 +1238,17 @@ async function downloadAuthenticatedFile(
     buttonElement.textContent = "Mengunduh...";
 
     try {
-
-        const response = await fetch(
-            buildApiUrl(path),
-            {
-                method: "GET",
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
+        const response = await fetch(buildApiUrl(path), {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
 
         if (response.status === 401) {
-            handleUnauthorized("Sesi Anda telah berakhir. Silakan login kembali.");
+            handleUnauthorized(
+                "Sesi Anda telah berakhir. Silakan login kembali.",
+            );
             return;
         }
 
@@ -1140,118 +1274,92 @@ async function downloadAuthenticatedFile(
 
         const blob = await response.blob();
         const disposition = response.headers.get("Content-Disposition") || "";
-        const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)"?/i);
-        const filename = match ? decodeURIComponent(match[1]) : fallbackFilename;
+        const match = disposition.match(
+            /filename\*?=(?:UTF-8''|")?([^";\n]+)"?/i,
+        );
+        const filename = match
+            ? decodeURIComponent(match[1])
+            : fallbackFilename;
 
         triggerBlobDownload(blob, filename);
-
     } catch (error) {
-
         console.error("DOWNLOAD ERROR:", error);
         showError(error.message || "Gagal mengunduh file.");
-
     } finally {
-
         buttonElement.disabled = false;
         buttonElement.textContent = originalText;
-
     }
-
 }
 
-
 downloadResultButton.addEventListener("click", () => {
-
     downloadAuthenticatedFile(
         downloadPaths.result,
         "hasil_segmentasi_access.csv",
         downloadResultButton,
-        customerData
+        customerData,
     );
-
 });
 
-
 downloadProfileButton.addEventListener("click", () => {
-
     downloadAuthenticatedFile(
         downloadPaths.profile,
         "profil_cluster_access.csv",
         downloadProfileButton,
-        profileData
+        profileData,
     );
-
 });
-
 
 // ==================================================
 // 10. RINGKASAN
 // ==================================================
 
 function renderSummary(result) {
+    document.getElementById("totalCustomers").textContent = Number(
+        result.total_pelanggan || 0,
+    ).toLocaleString("id-ID");
 
-    document.getElementById("totalCustomers").textContent =
-        Number(result.total_pelanggan || 0).toLocaleString("id-ID");
-
-
-    document.getElementById("totalSegments").textContent =
-        Object.keys(result.distribusi_segmentasi || {}).length;
-
+    document.getElementById("totalSegments").textContent = Object.keys(
+        result.distribusi_segmentasi || {},
+    ).length;
 }
-
 
 // ==================================================
 // 11. DISTRIBUSI SEGMENTASI
 // ==================================================
 
 function renderDistribution(distribution) {
-
     distributionList.innerHTML = "";
 
-
     for (const [segment, total] of Object.entries(distribution || {})) {
-
         const item = document.createElement("div");
 
         item.className = "distribution-item";
-
 
         const name = document.createElement("p");
 
         name.textContent = segment;
 
-
         const value = document.createElement("strong");
 
-        value.textContent =
-            Number(total).toLocaleString("id-ID");
-
+        value.textContent = Number(total).toLocaleString("id-ID");
 
         item.appendChild(name);
 
         item.appendChild(value);
 
         distributionList.appendChild(item);
-
     }
-
 
     if (Object.keys(distribution || {}).length === 0) {
-
-        distributionList.textContent =
-            "Tidak ada data distribusi segmentasi.";
-
+        distributionList.textContent = "Tidak ada data distribusi segmentasi.";
     }
-
 }
-
 
 // ==================================================
 // 12. FILTER SEGMENTASI
 // ==================================================
 
 function setupSegmentFilter(data) {
-
     segmentFilter.innerHTML = "";
 
     const defaultOption = document.createElement("option");
@@ -1262,22 +1370,11 @@ function setupSegmentFilter(data) {
 
     segmentFilter.appendChild(defaultOption);
 
-
     const segments = [
-
-        ...new Set(
-
-            data
-                .map(customer => customer.Segment)
-                .filter(Boolean)
-
-        )
-
+        ...new Set(data.map((customer) => customer.Segment).filter(Boolean)),
     ];
 
-
-    segments.forEach(segment => {
-
+    segments.forEach((segment) => {
         const option = document.createElement("option");
 
         option.value = segment;
@@ -1285,98 +1382,57 @@ function setupSegmentFilter(data) {
         option.textContent = segment;
 
         segmentFilter.appendChild(option);
-
     });
-
 }
-
 
 // ==================================================
 // 13. FORMAT ANGKA
 // ==================================================
 
 function formatNumber(value, digits = 0) {
-
-    if (
-        value === null ||
-        value === undefined ||
-        value === ""
-    ) {
-
+    if (value === null || value === undefined || value === "") {
         return "-";
-
     }
-
 
     const number = Number(value);
 
     if (!Number.isFinite(number)) {
-
         return "-";
-
     }
 
-
     return number.toLocaleString("id-ID", {
-
-        maximumFractionDigits: digits
-
+        maximumFractionDigits: digits,
     });
-
 }
-
 
 // ==================================================
 // 14. TABEL PELANGGAN
 // ==================================================
 
 function renderCustomers(data) {
-
-    const keyword = searchInput.value
-        .trim()
-        .toLowerCase();
+    const keyword = searchInput.value.trim().toLowerCase();
 
     const selectedSegment = segmentFilter.value;
 
+    const filteredData = data.filter((customer) => {
+        const id = String(customer.NoPelanggan ?? "").toLowerCase();
 
-    const filteredData = data.filter(customer => {
+        const name = String(customer.NamaPelanggan ?? "").toLowerCase();
 
-        const id = String(
-            customer.NoPelanggan ?? ""
-        ).toLowerCase();
+        const segment = String(customer.Segment ?? "");
 
-        const name = String(
-            customer.NamaPelanggan ?? ""
-        ).toLowerCase();
+        const matchesSearch = id.includes(keyword) || name.includes(keyword);
 
-        const segment = String(
-            customer.Segment ?? ""
-        );
-
-
-        const matchesSearch =
-            id.includes(keyword) ||
-            name.includes(keyword);
-
-        const matchesSegment =
-            !selectedSegment ||
-            segment === selectedSegment;
-
+        const matchesSegment = !selectedSegment || segment === selectedSegment;
 
         return matchesSearch && matchesSegment;
-
     });
-
 
     customerTable.innerHTML = "";
 
-
-    tableCount.textContent =
-        `Menampilkan ${filteredData.length.toLocaleString("id-ID")} dari ${customerData.length.toLocaleString("id-ID")} pelanggan`;
-
+    tableCount.textContent = `Menampilkan ${filteredData.length.toLocaleString("id-ID")} dari ${customerData.length.toLocaleString("id-ID")} pelanggan`;
 
     if (filteredData.length === 0) {
-
         const row = document.createElement("tr");
 
         const cell = document.createElement("td");
@@ -1392,17 +1448,12 @@ function renderCustomers(data) {
         customerTable.appendChild(row);
 
         return;
-
     }
 
-
     filteredData.forEach((customer, index) => {
-
         const row = document.createElement("tr");
 
-
         const values = [
-
             index + 1,
 
             customer.NoPelanggan,
@@ -1413,21 +1464,16 @@ function renderCustomers(data) {
 
             formatNumber(customer.Frequency),
 
-            formatNumber(customer.Monetary, 2)
-
+            formatNumber(customer.Monetary, 2),
         ];
 
-
-        values.forEach(value => {
-
+        values.forEach((value) => {
             const cell = document.createElement("td");
 
             cell.textContent = value ?? "-";
 
             row.appendChild(cell);
-
         });
-
 
         const segmentCell = document.createElement("td");
 
@@ -1441,43 +1487,30 @@ function renderCustomers(data) {
 
         row.appendChild(segmentCell);
 
-
         customerTable.appendChild(row);
-
     });
-
 }
-
 
 // ==================================================
 // 15. EVENT PENCARIAN DAN FILTER
 // ==================================================
 
 searchInput.addEventListener("input", () => {
-
     renderCustomers(customerData);
-
 });
-
 
 segmentFilter.addEventListener("change", () => {
-
     renderCustomers(customerData);
-
 });
-
 
 // ==================================================
 // 16. TABEL PROFIL CLUSTER
 // ==================================================
 
 function renderProfiles(data) {
-
     profileTable.innerHTML = "";
 
-
     if (!data || data.length === 0) {
-
         const row = document.createElement("tr");
 
         const cell = document.createElement("td");
@@ -1493,17 +1526,12 @@ function renderProfiles(data) {
         profileTable.appendChild(row);
 
         return;
-
     }
 
-
-    data.forEach(profile => {
-
+    data.forEach((profile) => {
         const row = document.createElement("tr");
 
-
         const values = [
-
             profile.Cluster ?? "-",
 
             profile.Segment ?? "-",
@@ -1514,92 +1542,57 @@ function renderProfiles(data) {
 
             formatNumber(profile.RataRataFrequency, 2),
 
-            formatNumber(profile.RataRataMonetary, 2)
-
+            formatNumber(profile.RataRataMonetary, 2),
         ];
 
-
-        values.forEach(value => {
-
+        values.forEach((value) => {
             const cell = document.createElement("td");
 
             cell.textContent = value ?? "-";
 
             row.appendChild(cell);
-
         });
 
-
         profileTable.appendChild(row);
-
     });
-
 }
-
 
 // ==================================================
 // 17. EXPORT CSV HASIL FILTER
 // ==================================================
 
-document.getElementById("exportFiltered")
-    .addEventListener("click", () => {
+document.getElementById("exportFiltered").addEventListener("click", () => {
+    const keyword = searchInput.value.trim().toLowerCase();
 
-        const keyword = searchInput.value
-            .trim()
-            .toLowerCase();
+    const selectedSegment = segmentFilter.value;
 
-        const selectedSegment = segmentFilter.value;
+    const filteredData = customerData.filter((customer) => {
+        const id = String(customer.NoPelanggan ?? "").toLowerCase();
 
+        const name = String(customer.NamaPelanggan ?? "").toLowerCase();
 
-        const filteredData = customerData.filter(customer => {
+        const segment = String(customer.Segment ?? "");
 
-            const id = String(
-                customer.NoPelanggan ?? ""
-            ).toLowerCase();
-
-            const name = String(
-                customer.NamaPelanggan ?? ""
-            ).toLowerCase();
-
-            const segment = String(
-                customer.Segment ?? ""
-            );
-
-
-            return (
-
-                (id.includes(keyword) || name.includes(keyword)) &&
-
-                (!selectedSegment || segment === selectedSegment)
-
-            );
-
-        });
-
-
-        if (filteredData.length === 0) {
-
-            showError("Tidak ada data untuk diekspor.");
-
-            return;
-
-        }
-
-
-        downloadCSV(
-            filteredData,
-            "hasil_segmentasi_filter.csv"
+        return (
+            (id.includes(keyword) || name.includes(keyword)) &&
+            (!selectedSegment || segment === selectedSegment)
         );
-
     });
 
+    if (filteredData.length === 0) {
+        showError("Tidak ada data untuk diekspor.");
+
+        return;
+    }
+
+    downloadCSV(filteredData, "hasil_segmentasi_filter.csv");
+});
 
 // ==================================================
 // 18. DOWNLOAD CSV
 // ==================================================
 
 function triggerBlobDownload(blob, filename) {
-
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
@@ -1608,135 +1601,78 @@ function triggerBlobDownload(blob, filename) {
 
     link.download = filename;
 
-
     document.body.appendChild(link);
 
     link.click();
 
     link.remove();
 
-
     setTimeout(() => {
-
         URL.revokeObjectURL(url);
-
     }, 1000);
-
 }
 
-
 function downloadCSV(data, filename) {
-
     if (!data || data.length === 0) {
-
         showError("Tidak ada data untuk diunduh.");
 
         return;
-
     }
-
 
     const headers = Object.keys(data[0]);
 
-
     function escapeCSV(value) {
-
         let text = String(value ?? "");
 
-
         // Formula injection protection untuk data teks
-        if (
-            typeof value === "string" &&
-            /^[\s]*[=+\-@]/.test(text)
-        ) {
-
+        if (typeof value === "string" && /^[\s]*[=+\-@]/.test(text)) {
             text = "'" + text;
-
         }
 
-
         return `"${text.replace(/"/g, '""')}"`;
-
     }
 
-
     const rows = [
-
         headers.map(escapeCSV).join(","),
 
-        ...data.map(row =>
-
-            headers.map(header =>
-
-                escapeCSV(row[header])
-
-            ).join(",")
-
-        )
-
+        ...data.map((row) =>
+            headers.map((header) => escapeCSV(row[header])).join(","),
+        ),
     ];
 
-
-    const csvContent =
-        "\uFEFF" + rows.join("\r\n");
-
+    const csvContent = "\uFEFF" + rows.join("\r\n");
 
     const blob = new Blob(
-
         [csvContent],
 
-        { type: "text/csv;charset=utf-8;" }
-
+        { type: "text/csv;charset=utf-8;" },
     );
 
-
     triggerBlobDownload(blob, filename);
-
 }
-
 
 // ==================================================
 // 19. PESAN
 // ==================================================
 
 function showError(message) {
-
     errorMessage.textContent = message;
 
     errorMessage.classList.remove("hidden");
 
     successMessage.classList.add("hidden");
-
 }
 
-
 function showSuccess(message) {
-
     successMessage.textContent = message;
 
     successMessage.classList.remove("hidden");
 
     errorMessage.classList.add("hidden");
-
 }
 
-
 function hideMessages() {
-
     errorMessage.classList.add("hidden");
 
     successMessage.classList.add("hidden");
-
-}
-
-// ==================================================
-// 17. MEMUAT LINK DOWNLOAD HASIL TERSIMPAN
-// ==================================================
-
-function setupDownloadLinks() {
-    document.getElementById("downloadResult").href =
-        `${API_URL}/segmentasi/download/hasil_segmentasi_access.csv`;
-
-    document.getElementById("downloadProfile").href =
-        `${API_URL}/segmentasi/download/profil_cluster_access.csv`;
 }
