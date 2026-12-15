@@ -776,6 +776,12 @@ tbody tr:hover {
     padding: 30px;
 }
 
+.wrap-cell {
+    min-width: 240px;
+    white-space: normal;
+    line-height: 1.45;
+}
+
 
 /* ==============================
    DOWNLOAD
