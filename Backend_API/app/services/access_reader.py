@@ -20,9 +20,17 @@ def extract_access(file_path):
             "SELECT * FROM [TBLPelanggan]",
             connection
         )
+        detail_service = pd.read_sql(
+                    "SELECT * FROM [TBLServiceItemDt]",
+                    connection
+        )
+        item = pd.read_sql(
+                    "SELECT * FROM [TBLItem]",
+                    connection
+        )
 
     finally:
         if connection is not None:
             connection.close()
 
-    return service, pelanggan
+    return service, pelanggan, detail_service, item
