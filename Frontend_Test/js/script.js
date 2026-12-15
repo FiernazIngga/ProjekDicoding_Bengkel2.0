@@ -1,7 +1,7 @@
-const API_URL = "isi api url";
+const API_URL = "http://127.0.0.1:8000";
 
-const STORAGE_TOKEN_KEY = "isi token key";
-const STORAGE_EMAIL_KEY = "isi email token";
+const STORAGE_TOKEN_KEY = "bengkel2_access_token";
+const STORAGE_EMAIL_KEY = "bengkel2_user_email";
 
 // ==================================================
 // 1. ELEMENT HTML
@@ -81,6 +81,7 @@ const segmentFilter = document.getElementById("segmentFilter");
 
 const customerTable = document.getElementById("customerTable");
 const profileTable = document.getElementById("profileTable");
+const sparepartTable = document.getElementById("sparepartTable");
 
 const distributionList = document.getElementById("distributionList");
 
@@ -88,6 +89,7 @@ const tableCount = document.getElementById("tableCount");
 
 const downloadResultButton = document.getElementById("downloadResult");
 const downloadProfileButton = document.getElementById("downloadProfile");
+const downloadSparepartButton = document.getElementById("downloadSparepart");
 
 // ==================================================
 // 2. VARIABEL DATA & HELPER
@@ -97,10 +99,12 @@ let selectedFile = null;
 
 let customerData = [];
 let profileData = [];
+let sparepartData = [];
 
 let downloadPaths = {
     result: null,
     profile: null,
+    sparepart: null,
 };
 
 function buildApiUrl(path = "") {
@@ -373,7 +377,8 @@ function resetWorkspaceState() {
     selectedFile = null;
     customerData = [];
     profileData = [];
-    downloadPaths = { result: null, profile: null };
+    sparepartData = [];
+    downloadPaths = { result: null, profile: null, sparepart: null };
 
     closeAccountSettings({ resetForm: true });
 
@@ -386,12 +391,19 @@ function resetWorkspaceState() {
     customerTable.innerHTML =
         '<tr><td colspan="7" class="empty-state">Belum ada data segmentasi.</td></tr>';
     profileTable.innerHTML =
-        '<tr><td colspan="6" class="empty-state">Belum ada profil cluster.</td></tr>';
+        '<tr><td colspan="12" class="empty-state">Belum ada profil cluster.</td></tr>';
+    if (sparepartTable) {
+        sparepartTable.innerHTML =
+            '<tr><td colspan="9" class="empty-state">Belum ada data pola sparepart.</td></tr>';
+    }
     distributionList.innerHTML = "";
     tableCount.textContent = "Menampilkan 0 pelanggan";
 
     downloadResultButton.disabled = true;
     downloadProfileButton.disabled = true;
+    if (downloadSparepartButton) {
+        downloadSparepartButton.disabled = true;
+    }
 
     progressArea.classList.add("hidden");
     resultSection.classList.add("hidden");
@@ -977,6 +989,9 @@ function renderSegmentationResult(result, options = {}) {
     }
 
     const profiles = Array.isArray(result.profil) ? result.profil : [];
+    const sparepartPatterns = Array.isArray(result.pola_sparepart)
+        ? result.pola_sparepart
+        : [];
     const distribution =
         result.distribusi_segmentasi &&
         typeof result.distribusi_segmentasi === "object"
@@ -988,10 +1003,12 @@ function renderSegmentationResult(result, options = {}) {
         total_pelanggan: result.total_pelanggan ?? result.data.length,
         distribusi_segmentasi: distribution,
         profil: profiles,
+        pola_sparepart: sparepartPatterns,
     };
 
     customerData = normalizedResult.data;
     profileData = normalizedResult.profil;
+    sparepartData = normalizedResult.pola_sparepart;
 
     downloadPaths = {
         result:
@@ -1009,6 +1026,14 @@ function renderSegmentationResult(result, options = {}) {
                       "profil_cluster_access.csv",
                   )
                 : null,
+        sparepart:
+            normalizedResult.pola_sparepart.length > 0 ||
+            normalizedResult.file_pola_sparepart
+                ? resolveDownloadPath(
+                      normalizedResult.file_pola_sparepart,
+                      "pola_sparepart_access.csv",
+                  )
+                : null,
     };
 
     renderSummary(normalizedResult);
@@ -1020,11 +1045,16 @@ function renderSegmentationResult(result, options = {}) {
 
     renderCustomers(customerData);
     renderProfiles(profileData);
+    renderSparepartPatterns(sparepartData);
 
     downloadResultButton.disabled =
         !downloadPaths.result && customerData.length === 0;
     downloadProfileButton.disabled =
         !downloadPaths.profile && profileData.length === 0;
+    if (downloadSparepartButton) {
+        downloadSparepartButton.disabled =
+            !downloadPaths.sparepart && sparepartData.length === 0;
+    }
 
     resultSection.classList.remove("hidden");
 
@@ -1309,6 +1339,17 @@ downloadProfileButton.addEventListener("click", () => {
     );
 });
 
+if (downloadSparepartButton) {
+    downloadSparepartButton.addEventListener("click", () => {
+        downloadAuthenticatedFile(
+            downloadPaths.sparepart,
+            "pola_sparepart_access.csv",
+            downloadSparepartButton,
+            sparepartData,
+        );
+    });
+}
+
 // ==================================================
 // 10. RINGKASAN
 // ==================================================
@@ -1515,7 +1556,7 @@ function renderProfiles(data) {
 
         const cell = document.createElement("td");
 
-        cell.colSpan = 6;
+        cell.colSpan = 12;
 
         cell.className = "empty-state";
 
@@ -1531,29 +1572,81 @@ function renderProfiles(data) {
     data.forEach((profile) => {
         const row = document.createElement("tr");
 
+        const proporsiSparepart =
+            profile.ProporsiBelanjaSparepart !== null &&
+            profile.ProporsiBelanjaSparepart !== undefined &&
+            profile.ProporsiBelanjaSparepart !== ""
+                ? `${formatNumber(profile.ProporsiBelanjaSparepart, 2)}%`
+                : "-";
+
         const values = [
             profile.Cluster ?? "-",
-
             profile.Segment ?? "-",
-
             formatNumber(profile.TotalPelanggan),
-
             formatNumber(profile.RataRataRecency, 2),
-
             formatNumber(profile.RataRataFrequency, 2),
-
             formatNumber(profile.RataRataMonetary, 2),
+            formatNumber(profile.RataRataNilaiTransaksi, 2),
+            formatNumber(profile.MedianNilaiTransaksi, 2),
+            proporsiSparepart,
+            formatNumber(profile.RataRataItemPerServis, 2),
+            profile.Top3Kategori ?? "-",
+            profile.Top5Sparepart ?? "-",
         ];
 
-        values.forEach((value) => {
+        values.forEach((value, idx) => {
             const cell = document.createElement("td");
-
+            if (idx === values.length - 1) {
+                cell.className = "wrap-cell";
+            }
             cell.textContent = value ?? "-";
-
             row.appendChild(cell);
         });
 
         profileTable.appendChild(row);
+    });
+}
+
+function renderSparepartPatterns(data) {
+    if (!sparepartTable) {
+        return;
+    }
+
+    sparepartTable.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 9;
+        cell.className = "empty-state";
+        cell.textContent = "Belum ada data pola sparepart.";
+        row.appendChild(cell);
+        sparepartTable.appendChild(row);
+        return;
+    }
+
+    data.forEach((item) => {
+        const row = document.createElement("tr");
+
+        const values = [
+            item.Cluster ?? "-",
+            item.Segment ?? "-",
+            formatNumber(item.Peringkat),
+            item.NoItem ?? "-",
+            item.NamaItem ?? "-",
+            item.Jenis ?? "-",
+            formatNumber(item.FrekuensiTransaksi),
+            formatNumber(item.TotalQty, 2),
+            formatNumber(item.TotalPenjualan, 2),
+        ];
+
+        values.forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "-";
+            row.appendChild(cell);
+        });
+
+        sparepartTable.appendChild(row);
     });
 }
 

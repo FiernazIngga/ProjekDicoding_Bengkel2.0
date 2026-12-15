@@ -1,3 +1,4 @@
+import pandas as pd
 from pathlib import Path
 from uuid import uuid4
 from datetime import datetime
@@ -14,6 +15,14 @@ from app.core.auth_dependencies import get_current_session
 from app.models import UserSession
 from fastapi.responses import FileResponse
 from app.core.config import UPLOAD_DIR, OUTPUT_DIR
+
+
+def df_to_records_safe(df: pd.DataFrame):
+    return (
+        df.astype(object)
+        .where(pd.notna(df), None)
+        .to_dict(orient="records")
+    )
 
 router = APIRouter(
     prefix="/segmentasi",
@@ -43,24 +52,27 @@ async def segmentasi(
             while chunk := await file.read(1024 * 1024):
                 buffer.write(chunk)
 
-        service, pelanggan = extract_access(
+        service, pelanggan, detail_service, item = extract_access(
             input_path
         )
 
-        rfm = preprocess_data(
-            service,
-            pelanggan
+        rfm, service_clean, detail_item_joined = preprocess_data(
+            service, 
+            pelanggan, 
+            detail_service, 
+            item
         )
 
         rfm_final = predict_segmentation(rfm)
 
-        profil_access = create_cluster_profile(
-            rfm_final
+        profil_access, pola_sparepart_df = create_cluster_profile(
+            rfm_final, service_clean, detail_item_joined
         )
 
         files = export_results(
-            rfm_final,
-            profil_access
+            rfm_final, 
+            profil_access, 
+            pola_sparepart_df
         )
 
         distribusi = {
@@ -75,14 +87,12 @@ async def segmentasi(
             message="Segmentasi berhasil dilakukan.",
             total_pelanggan=len(rfm_final),
             distribusi_segmentasi=distribusi,
-            data=rfm_final.to_dict(orient="records"),
-            profil=profil_access.to_dict(orient="records"),
-            hasil_segmentasi=(
-                f"/segmentasi/download/{files['hasil_segmentasi']}"
-            ),
-            profil_cluster=(
-                f"/segmentasi/download/{files['profil_cluster']}"
-            )
+            data=df_to_records_safe(rfm_final),
+            profil=df_to_records_safe(profil_access),
+            pola_sparepart=df_to_records_safe(pola_sparepart_df),
+            hasil_segmentasi=f"/segmentasi/download/{files['hasil_segmentasi']}",
+            profil_cluster=f"/segmentasi/download/{files['profil_cluster']}",
+            file_pola_sparepart=f"/segmentasi/download/{files['pola_sparepart']}",
         )
 
     except HTTPException:
@@ -144,10 +154,13 @@ def download_result(
 def get_latest_result(
     current_session: UserSession = Depends(get_current_session)
 ):
-    import pandas as pd
+   
 
     hasil_path = OUTPUT_DIR / "hasil_segmentasi_access.csv"
     profil_path = OUTPUT_DIR / "profil_cluster_access.csv"
+    pola_path = OUTPUT_DIR / "pola_sparepart_access.csv"
+    pola_sparepart = []
+    
 
     # Periksa keberadaan kedua file
     if not hasil_path.is_file() or not profil_path.is_file():
@@ -167,6 +180,10 @@ def get_latest_result(
             profil_path,
             encoding="utf-8-sig"
         )
+
+        if pola_path.is_file() and pola_path.stat().st_size > 0:
+                pola_df = pd.read_csv(pola_path, encoding="utf-8-sig")
+                pola_sparepart = df_to_records_safe(pola_df)
 
         # Hitung distribusi segmentasi
         distribusi = {
@@ -194,7 +211,8 @@ def get_latest_result(
             "total_pelanggan": len(hasil_df),
             "distribusi_segmentasi": distribusi,
             "data": data,
-            "profil": profil
+            "profil": profil,
+            "pola_sparepart": pola_sparepart
         }
 
     except Exception as e:

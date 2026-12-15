@@ -7,7 +7,7 @@
 
     <title>Bengkel2.0 | Customer Segmentation</title>
 
-    <link rel="stylesheet" href="css/style.css?v=20261214">
+    <link rel="stylesheet" href="css/style.css?v=20261215">
 </head>
 
 <body>
@@ -550,6 +550,12 @@
                                     <th>Rata-rata Recency</th>
                                     <th>Rata-rata Frequency</th>
                                     <th>Rata-rata Monetary</th>
+                                    <th>Rata-rata Nilai Transaksi</th>
+                                    <th>Median Nilai Transaksi</th>
+                                    <th>Proporsi Sparepart (%)</th>
+                                    <th>Rata-rata Item / Servis</th>
+                                    <th>Top 3 Kategori</th>
+                                    <th>Top 5 Sparepart</th>
                                 </tr>
 
                             </thead>
@@ -558,8 +564,62 @@
                             <tbody id="profileTable">
 
                                 <tr>
-                                    <td colspan="6" class="empty-state">
+                                    <td colspan="12" class="empty-state">
                                         Belum ada profil cluster.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SPAREPART PATTERNS -->
+                <section class="panel">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Pola Pembelian Sparepart per Segmen</h3>
+
+                            <p>
+                                Daftar 5 sparepart paling sering dibeli pada masing-masing segmen pelanggan.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Cluster</th>
+                                    <th>Segmentasi</th>
+                                    <th>Peringkat</th>
+                                    <th>Kode Item</th>
+                                    <th>Nama Sparepart</th>
+                                    <th>Kategori (Jenis)</th>
+                                    <th>Frekuensi Transaksi</th>
+                                    <th>Total Qty</th>
+                                    <th>Total Penjualan (Rp)</th>
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="sparepartTable">
+
+                                <tr>
+                                    <td colspan="9" class="empty-state">
+                                        Belum ada data pola sparepart.
                                     </td>
                                 </tr>
 
@@ -598,6 +658,11 @@
                             ↓ Profil Cluster
                         </button>
 
+
+                        <button type="button" id="downloadSparepart" class="button button-secondary">
+                            ↓ Pola Sparepart
+                        </button>
+
                     </div>
 
                 </section>
@@ -625,7 +690,7 @@
     </main>
 
 
-    <script src="js/script.js?v=20261214"></script>
+    <script src="js/script.js?v=20261215"></script>
 
 </body>
 
